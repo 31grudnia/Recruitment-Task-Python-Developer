@@ -1,0 +1,1 @@
+{"rule":"ABLE_TO_PASSIVE","sentence":"^\\Q@TODO:\nAlgorithm implementation\nTests\nExceptions:\nLarge file\nWeird inside of file\nCLI:\nThe solution is able to be run from the command line and should describe expected parameters when started without parameters.\\E$"}
