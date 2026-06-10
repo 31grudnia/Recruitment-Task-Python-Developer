@@ -1,5 +1,3 @@
-# src/island_counter/parsers/text_parser.py
-
 from pathlib import Path
 from typing import Generator
 
@@ -25,7 +23,7 @@ class TextParser(BaseParser):
 
         expected_cols = None
         try:
-            with open(file_path, "r", encoding="utf-8") as file:
+            with open(file_path, "r", encoding="ascii") as file:
                 for line_idx, line in enumerate(file):
                     
                     stripped_line = line.strip()
@@ -62,5 +60,10 @@ class TextParser(BaseParser):
 
                     yield row
 
+        except UnicodeDecodeError as e:
+            raise ValueError(
+                f"The file '{file_path.name}' contains invalid non-ASCII characters or binary data. "
+                f"Encoding error: {e}"
+            ) from e
         except OSError as e:
             raise ValueError(f"Failed to read the file due to an I/O error: {e}") from e
