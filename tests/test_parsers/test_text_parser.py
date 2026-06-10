@@ -113,7 +113,7 @@ def test_streaming_massive_file(tmp_path: Path) -> None:
     row_content = "1 0 1 0 1\n"
     
     # Write 1,000,000 rows quickly using chunked writing to optimize disk I/O
-    chunk = row_content * 10_000
+    chunk = row_content * 100_000
     with open(large_file, "w", encoding="ascii") as f:
         for _ in range(100):
             f.write(chunk)
@@ -123,4 +123,9 @@ def test_streaming_massive_file(tmp_path: Path) -> None:
     total_rows = parse_large_file_streaming(parser, large_file)
 
     # Verify that all 1,000,000 rows were successfully streamed and validated
-    assert total_rows == 1_000_000
+    assert total_rows == 10_000_000
+    #  for 1_000_000_000
+    # Peak Memory: 58.89 MB
+    # User CPU Time: 321.669155s
+    # System CPU Time: 3.083867s
+    # Coool B)
