@@ -1,0 +1,16 @@
+services:
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: island_counter_test_container
+    
+    volumes:
+      - ./src:/counting_islands/src
+      - ./tests:/counting_islands/tests
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/counting_islands/src
+    
+    command: pytest -v -s
