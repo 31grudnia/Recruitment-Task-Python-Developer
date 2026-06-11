@@ -4,14 +4,24 @@
 set -e
 
 IMAGE_NAME="island-counter"
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
+BENCHMARK_FLAG=""
+INPUT_FILE=""
 
-# Validation: Check if file path argument is provided
-if [ -z "$1" ]; then
-    echo "Usage: $0 <path_to_text_file>"
+# Parse arguments to detect --benchmark anywhere in the command line
+for arg in "$@"; do
+    if [ "$arg" == "--benchmark" ]; then
+        BENCHMARK_FLAG="--benchmark"
+    else
+        INPUT_FILE="$arg"
+    fi
+done
+
+# Validation: Check if a file path argument was provided
+if [ -z "$INPUT_FILE" ]; then
+    echo "Usage: $0 <path_to_text_file> [--benchmark]"
     exit 1
 fi
-
-INPUT_FILE="$1"
 
 # Check if Docker is installed
 if ! command -v docker &> /dev/null; then
@@ -36,8 +46,8 @@ if [[ "$(docker images -q $IMAGE_NAME 2> /dev/null)" == "" ]]; then
     docker build -t $IMAGE_NAME .
 fi
 
-# Run the CLI in Docker, mounting the file's directory as a read-only volume
 docker run --rm \
+    -v "$SCRIPT_DIR/src:/counting_islands/src" \
     -v "$DIR_PATH:/data:ro" \
     $IMAGE_NAME \
-    python -m island_counter /data/"$FILE_NAME"
+    python -m island_counter /data/"$FILE_NAME" $BENCHMARK_FLAG

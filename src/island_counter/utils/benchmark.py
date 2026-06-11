@@ -1,7 +1,10 @@
+import sys
 import time
 from functools import wraps
 import resource
 from typing import Callable, Any
+
+show_benchmarks: bool = False
 
 
 def benchmark_time(func: Callable[..., Any]) -> Callable[..., Any]:
@@ -15,7 +18,8 @@ def benchmark_time(func: Callable[..., Any]) -> Callable[..., Any]:
         end_time = time.perf_counter()
         
         execution_time = end_time - start_time
-        print(f"[Benchmark] '{func.__name__}' execution time: {execution_time:.6f} seconds")
+        if show_benchmarks:
+            print(f"[Benchmark] '{func.__name__}' execution time: {execution_time:.6f} seconds", file=sys.stderr)
         return result
     return wrapper
 
@@ -43,11 +47,13 @@ def benchmark_resources(func: Callable[..., Any]) -> Callable[..., Any]:
         user_cpu_used = end_user_cpu - start_user_cpu
         system_cpu_used = end_system_cpu - start_system_cpu
 
-        print(
-            f"[Benchmark] '{func.__name__}' resource usage:\n"
-            f"Peak Memory: {peak_memory_mb:.2f} MB\n"
-            f"User CPU Time: {user_cpu_used:.6f}s\n"
-            f"System CPU Time: {system_cpu_used:.6f}s"
-        )
+        if show_benchmarks:
+            print(
+                f"[Benchmark] '{func.__name__}' resource usage:\n"
+                f"Peak Memory: {peak_memory_mb:.2f} MB\n"
+                f"User CPU Time: {user_cpu_used:.6f}s\n"
+                f"System CPU Time: {system_cpu_used:.6f}s",
+                file=sys.stderr
+            )
         return result
     return wrapper

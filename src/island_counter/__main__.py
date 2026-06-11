@@ -4,11 +4,11 @@ from pathlib import Path
 
 from island_counter.parsers.txt_file_parser import TextParser
 from island_counter.algorithms.streaming_union_find import StreamingUnionFind
-from island_counter.utils.benchmark import benchmark_time, benchmark_resources
+from island_counter.utils import benchmark as bm
 
 
-@benchmark_resources
-@benchmark_time
+@bm.benchmark_resources
+@bm.benchmark_time 
 def run_island_counter(file_path: Path) -> int:
     parser = TextParser()
     row_generator = parser.stream_rows(file_path)
@@ -26,13 +26,21 @@ def main() -> None:
         type=str,
         help="Path to the plain text file containing the binary grid."
     )
+    parser.add_argument(
+        "--benchmark",
+        action="store_true",
+        help="Enable performance benchmark outputs printed to STDERR."
+    )
 
     args = parser.parse_args()
     file_path = Path(args.file)
 
+    if args.benchmark:
+        bm.show_benchmarks = True
+
     try:
         island_count = run_island_counter(file_path)
-        print(f"[Success] Total Islands Found: {island_count}")
+        print(island_count)
     except FileNotFoundError as e:
         print(f"[Error] File not found: {e}", file=sys.stderr)
         sys.exit(1)
