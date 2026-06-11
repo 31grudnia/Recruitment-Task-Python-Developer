@@ -21,6 +21,7 @@ Counting Islands. Structure is one island if:
 - CLI:
     - The solution is able to be run from the command line and should describe expected parameters when started without parameters.
 - PEP
+- Contenerization
 - Additional:
     - Visual
     - fast and furious
