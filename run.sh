@@ -6,20 +6,34 @@ set -e
 IMAGE_NAME="island-counter"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 BENCHMARK_FLAG=""
+HELP_FLAG=""
 INPUT_FILE=""
 
-# Parse arguments to detect --benchmark anywhere in the command line
+# Parse arguments to detect --benchmark or --help anywhere in the command line
 for arg in "$@"; do
     if [ "$arg" == "--benchmark" ]; then
         BENCHMARK_FLAG="--benchmark"
+    elif [ "$arg" == "--help" ] || [ "$arg" == "-h" ]; then
+        HELP_FLAG="--help"
     else
         INPUT_FILE="$arg"
     fi
 done
 
+# If help is requested, bypass file checks and run help directly in Docker
+if [ -n "$HELP_FLAG" ]; then
+    if [[ "$(docker images -q $IMAGE_NAME 2> /dev/null)" == "" ]]; then
+        echo "Docker image '$IMAGE_NAME' not found. Building..."
+        docker build -t $IMAGE_NAME .
+    fi
+    docker run --rm $IMAGE_NAME python -m island_counter --help
+    exit 0
+fi
+
 # Validation: Check if a file path argument was provided
 if [ -z "$INPUT_FILE" ]; then
     echo "Usage: $0 <path_to_text_file> [--benchmark]"
+    echo "For help: $0 --help"
     exit 1
 fi
 

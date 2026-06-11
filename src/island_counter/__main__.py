@@ -22,7 +22,7 @@ def main() -> None:
         description="Stream a 2D binary grid from a text file and count the islands."
     )
     parser.add_argument(
-        "file",
+        "filepath",
         type=str,
         help="Path to the plain text file containing the binary grid."
     )
