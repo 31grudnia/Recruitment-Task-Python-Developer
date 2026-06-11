@@ -33,7 +33,7 @@ def main() -> None:
     )
 
     args = parser.parse_args()
-    file_path = Path(args.file)
+    file_path = Path(args.filepath)
 
     if args.benchmark:
         bm.show_benchmarks = True
