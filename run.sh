@@ -7,14 +7,17 @@ IMAGE_NAME="island-counter"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 BENCHMARK_FLAG=""
 HELP_FLAG=""
+TESTS_FLAG=""
 INPUT_FILE=""
 
-# Parse arguments to detect --benchmark or --help anywhere in the command line
+# Parse arguments to detect --benchmark, --help, or --tests anywhere in the command line
 for arg in "$@"; do
     if [ "$arg" == "--benchmark" ]; then
         BENCHMARK_FLAG="--benchmark"
     elif [ "$arg" == "--help" ] || [ "$arg" == "-h" ]; then
         HELP_FLAG="--help"
+    elif [ "$arg" == "--tests" ] || [ "$arg" == "-t" ]; then
+        TESTS_FLAG="--tests"
     else
         INPUT_FILE="$arg"
     fi
@@ -30,10 +33,26 @@ if [ -n "$HELP_FLAG" ]; then
     exit 0
 fi
 
-# Validation: Check if a file path argument was provided
+# 3. If tests are requested, run pytest inside Docker with live volume mounts
+if [ -n "$TESTS_FLAG" ]; then
+    if [[ "$(docker images -q $IMAGE_NAME 2> /dev/null)" == "" ]]; then
+        echo "Docker image '$IMAGE_NAME' not found. Building..."
+        docker build -t $IMAGE_NAME .
+    fi
+    echo "Running the test suite inside Docker..."
+    docker run --rm \
+        -v "$SCRIPT_DIR/src:/counting_islands/src" \
+        -v "$SCRIPT_DIR/tests:/counting_islands/tests" \
+        $IMAGE_NAME \
+        pytest -v -s
+    exit 0
+fi
+
+# 4. Validation: Check if a file path argument was provided
 if [ -z "$INPUT_FILE" ]; then
     echo "Usage: $0 <path_to_text_file> [--benchmark]"
     echo "For help: $0 --help"
+    echo "To run tests: $0 --tests"
     exit 1
 fi
 
