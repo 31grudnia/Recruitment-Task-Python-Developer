@@ -1,5 +1,6 @@
 from typing import Generator
-from island_counter.algorithms.base import BaseStreamAlgorithm
+
+from island_counter.algorithms import BaseStreamAlgorithm
 
 
 class StreamingUnionFind(BaseStreamAlgorithm):

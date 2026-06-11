@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Generator
 
 from island_counter.models.grid import Grid
-from island_counter.parsers.base import BaseParser
+from island_counter.parsers import BaseParser
 
 
 class TextParser(BaseParser):

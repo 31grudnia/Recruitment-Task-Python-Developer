@@ -2,8 +2,8 @@ import pytest
 
 from pathlib import Path
 
-from island_counter.parsers.txt_file_parser import TextParser
-from island_counter.utils.benchmark import benchmark_time, benchmark_resources
+from island_counter.parsers import TextParser
+from island_counter.utils import benchmark_time, benchmark_resources
 
 
 @benchmark_resources

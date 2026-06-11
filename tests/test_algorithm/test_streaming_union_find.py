@@ -1,5 +1,6 @@
 from typing import Generator
-from island_counter.algorithms.streaming_union_find import StreamingUnionFind
+
+from island_counter.algorithms import StreamingUnionFind
 
 
 def _to_generator(matrix: list[list[int]]) -> Generator[list[int], None, None]:
