@@ -1,4 +1,5 @@
 import pytest
+from unittest.mock import patch
 
 from pathlib import Path
 
@@ -127,3 +128,64 @@ def test_streaming_massive_file(tmp_path: Path) -> None:
     # User CPU Time: 321.669155s
     # System CPU Time: 3.083867s
     # Coool B)
+
+def test_file_not_found():
+    """
+    Scenario: File does not exist.
+    """
+    parser = TextParser()
+    with pytest.raises(FileNotFoundError, match="does not exist"):
+        parser.load_all(Path("kompletnie_wymyslony_plik.txt"))
+
+
+def test_permission_error(tmp_path: Path):
+    """
+    Scenario: File exists, but user has no read permissions (e.g. write-only 000).
+    """
+    file_path = tmp_path / "locked.txt"
+    file_path.write_text("1 0 1", encoding="ascii")
+    
+    parser = TextParser()
+    
+    # simulatin non root user, with no permissions 
+    with patch("builtins.open", side_effect=PermissionError("Permission denied")):
+        with pytest.raises(ValueError, match="Failed to read the file due to an I/O error"):
+            parser.load_all(file_path)
+
+
+def test_directory_instead_of_file(tmp_path: Path):
+    """
+    Scenario: User accidentally passes a directory path instead of a file.
+    """
+    dir_path = tmp_path / "fake_file_dir.txt"
+    dir_path.mkdir()  
+    
+    parser = TextParser()
+    
+    with pytest.raises(ValueError, match="Failed to read the file due to an I/O error"):
+        parser.load_all(dir_path)
+
+
+def test_zero_byte_file(tmp_path: Path):
+    """
+    Scenario: A purely empty file (0 bytes), created via 'touch'.
+    """
+    file_path = tmp_path / "zero_bytes.txt"
+    file_path.touch()
+    
+    parser = TextParser()
+    with pytest.raises(ValueError, match="empty or contains no valid grid rows"):
+        parser.load_all(file_path)
+
+
+def test_pure_binary_file(tmp_path: Path):
+    """
+    Scenario: File is a compiled binary / image containing null bytes. 
+    """
+    file_path = tmp_path / "image.png"
+    
+    file_path.write_bytes(b"\x00\xFF\x89PNG\r\n\x1a\n")
+    
+    parser = TextParser()
+    with pytest.raises(ValueError, match="contains invalid non-ASCII characters or binary data"):
+        parser.load_all(file_path)

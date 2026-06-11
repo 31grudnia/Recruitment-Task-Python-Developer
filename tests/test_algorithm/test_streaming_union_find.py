@@ -92,3 +92,29 @@ def test_streaming_uf_vertical() -> None:
     result = algorithm.count_islands_stream(_to_generator(matrix))
     
     assert result == 1
+
+    def test_streaming_uf_u_shape():
+        """Tests where grid is U shape"""
+        matrix = [
+            [1, 0, 0, 1],
+            [1, 0, 0, 1],
+            [1, 0, 0, 1],
+            [1, 1, 1, 1]
+        ]
+        algorithm = StreamingUnionFind()
+        result = algorithm.count_islands_stream(_to_generator(matrix))
+        assert result == 1
+
+
+def test_streaming_uf_donut_lake():
+    """Tests Donut grid shape"""
+    matrix = [
+        [1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 1],
+        [1, 1, 1, 1, 1]
+    ]
+    algorithm = StreamingUnionFind()
+    result = algorithm.count_islands_stream(_to_generator(matrix))
+    assert result == 1
+
