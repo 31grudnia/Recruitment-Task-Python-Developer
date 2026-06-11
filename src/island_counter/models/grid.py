@@ -42,7 +42,7 @@ class Grid:
             return self._data[row][col] == 1
                 
                 
-    def get_neighbors(self, row: int, col: int, include_diagonals: bool = False) -> list[tuple[int, int]]:
+    def get_neighbors(self, row: int, col: int, include_diagonals: bool = True) -> list[tuple[int, int]]:
             directions = [
                 (-1, 0),  # up
                 (1, 0),   # down
