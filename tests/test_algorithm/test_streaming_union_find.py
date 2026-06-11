@@ -1,5 +1,3 @@
-# tests/test_algorithms/test_streaming_union_find.py
-
 from typing import Generator
 from island_counter.algorithms.streaming_union_find import StreamingUnionFind
 
