@@ -5,8 +5,8 @@ Counting Islands. Structure is one island if:
 
 ---
 ### Possible Solutions:
-- Breadth-First Search
-- D-First Search
+- Breadth-First Search (bad for streaming)
+- D-First Search (bad for streaming)
 - Hoshen-Kopelman
 
 ---
